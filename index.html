@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Creative Audit Tool | Reserve Haus Media</title>
+<style>
+:root{
+  --bg:#0a0713;--panel:#130e21;--panel2:#1a1330;--line:#2a2044;
+  --text:#ece8f6;--muted:#9a91b6;--p:#8b5cf6;--p2:#a78bfa;--p3:#c4b5fd;
+  --good:#34d399;--mid:#fbbf24;--bad:#f87171;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{
+  background:radial-gradient(1200px 600px at 80% -10%,#2a1655 0%,transparent 60%),
+             radial-gradient(900px 500px at -10% 10%,#1d1040 0%,transparent 55%),var(--bg);
+  color:var(--text);font:15px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  min-height:100vh;
+}
+a{color:var(--p2)}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+
+/* Logo: crops the whitespace from the supplied PNG and turns it white */
+.logo{--w:150;width:calc(var(--w)*1px);height:calc(var(--w)*.4277px);overflow:hidden;position:relative;flex:none}
+.logo img{position:absolute;width:calc(var(--w)*1.8506px);left:calc(var(--w)*-.4277px);top:calc(var(--w)*-.4157px);
+  filter:invert(1);mix-blend-mode:screen}
+
+header{display:flex;align-items:center;justify-content:space-between;padding:22px 0}
+.tag{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--p3);
+  border:1px solid var(--line);background:var(--panel);padding:6px 12px;border-radius:999px}
+
+.hero{text-align:center;padding:26px 0 30px}
+.hero h1{font-size:clamp(28px,4.4vw,46px);line-height:1.1;margin:0 0 12px;letter-spacing:-.02em}
+.hero h1 span{background:linear-gradient(90deg,var(--p2),#e879f9);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{color:var(--muted);max-width:620px;margin:0 auto}
+
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start}
+@media (max-width:900px){.grid{grid-template-columns:1fr}}
+.card{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:18px;padding:22px}
+.card h2{font-size:16px;margin:0 0 14px;display:flex;align-items:center;gap:10px}
+.step{width:24px;height:24px;border-radius:50%;background:var(--p);color:#fff;display:grid;place-items:center;font-size:12px;font-weight:700}
+
+.drop{border:2px dashed #3a2d5e;border-radius:14px;padding:26px;text-align:center;cursor:pointer;
+  transition:.2s;background:#0f0a1c;position:relative}
+.drop:hover,.drop.over{border-color:var(--p);background:#160e2b}
+.drop strong{display:block;font-size:16px;margin:8px 0 4px}
+.drop small{color:var(--muted)}
+.drop svg{color:var(--p2)}
+#preview{margin-top:14px;display:none;border-radius:12px;overflow:hidden;background:#000;border:1px solid var(--line)}
+#preview img,#preview video{display:block;max-width:100%;max-height:340px;margin:0 auto}
+.fileinfo{display:none;margin-top:10px;font-size:13px;color:var(--muted);justify-content:space-between;gap:10px}
+.fileinfo button{background:none;border:0;color:var(--p2);cursor:pointer;font:inherit;padding:0}
+
+label{display:block;font-size:13px;color:var(--muted);margin:0 0 6px}
+.field{margin-bottom:14px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+input[type=text],select{width:100%;background:#0f0a1c;border:1px solid var(--line);color:var(--text);
+  border-radius:10px;padding:10px 12px;font:inherit;outline:none}
+input[type=text]:focus,select:focus{border-color:var(--p)}
+.checks{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+@media (max-width:520px){.checks,.row{grid-template-columns:1fr}}
+.chk{display:flex;gap:9px;align-items:center;background:#0f0a1c;border:1px solid var(--line);border-radius:10px;
+  padding:9px 11px;font-size:13.5px;color:var(--text);cursor:pointer;margin:0}
+.chk input{accent-color:var(--p);width:16px;height:16px}
+.chk.disabled{opacity:.4;pointer-events:none}
+
+.btn{width:100%;margin-top:6px;border:0;border-radius:12px;padding:14px;font:600 16px/1 inherit;font-family:inherit;color:#fff;cursor:pointer;
+  background:linear-gradient(90deg,#7c3aed,#a855f7);box-shadow:0 8px 30px -8px #7c3aedaa;transition:.2s}
+.btn:hover{filter:brightness(1.12)}
+.btn:disabled{opacity:.45;cursor:not-allowed;box-shadow:none}
+.btn.ghost{background:transparent;border:1px solid var(--line);box-shadow:none;font-size:14px;padding:11px}
+
+/* results */
+#results{margin-top:20px;display:none}
+.scores{display:grid;grid-template-columns:1fr 1fr 1.3fr;gap:20px}
+@media (max-width:900px){.scores{grid-template-columns:1fr}}
+.ringcard{display:flex;align-items:center;gap:18px}
+.ring{position:relative;width:118px;height:118px;flex:none}
+.ring svg{transform:rotate(-90deg)}
+.ring .val{position:absolute;inset:0;display:grid;place-items:center;font-size:32px;font-weight:700}
+.ring .val small{font-size:12px;color:var(--muted);font-weight:500;display:block;text-align:center;margin-top:-4px}
+.ringcard h3{margin:0 0 4px;font-size:13px;color:var(--muted);font-weight:500;text-transform:uppercase;letter-spacing:.08em}
+.verdict{font-size:18px;font-weight:700;margin:0 0 4px}
+.ringcard p{margin:0;color:var(--muted);font-size:13px}
+
+.bar{margin-bottom:12px}
+.bar .lbl{display:flex;justify-content:space-between;font-size:13px;margin-bottom:5px}
+.bar .lbl span:last-child{color:var(--muted)}
+.track{height:8px;background:#0f0a1c;border-radius:9px;overflow:hidden;border:1px solid var(--line)}
+.fill{height:100%;border-radius:9px;width:0;transition:width .9s cubic-bezier(.2,.8,.2,1)}
+
+.stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.stat{background:#0f0a1c;border:1px solid var(--line);border-radius:12px;padding:11px 13px}
+.stat b{display:block;font-size:17px}
+.stat span{font-size:12px;color:var(--muted)}
+
+.recs{display:grid;gap:10px}
+.rec{display:flex;gap:12px;background:#0f0a1c;border:1px solid var(--line);border-left:3px solid var(--p);border-radius:12px;padding:12px 14px}
+.rec.fix{border-left-color:var(--bad)}
+.rec.improve{border-left-color:var(--mid)}
+.rec.good{border-left-color:var(--good)}
+.rec .pill{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;padding:3px 8px;border-radius:999px;height:fit-content;white-space:nowrap}
+.fix .pill{background:#f8717122;color:var(--bad)}
+.improve .pill{background:#fbbf2422;color:var(--mid)}
+.good .pill{background:#34d39922;color:var(--good)}
+.rec h4{margin:0 0 2px;font-size:14.5px}
+.rec p{margin:0;color:var(--muted);font-size:13.5px}
+.mt{margin-top:20px}
+.note{font-size:12.5px;color:var(--muted);text-align:center;margin:18px auto 0;max-width:720px}
+.actions{display:flex;gap:10px;margin-top:16px}
+.actions .btn{margin:0}
+.loading{display:none;align-items:center;gap:10px;justify-content:center;color:var(--p3);margin-top:12px;font-size:14px}
+.spin{width:18px;height:18px;border:2px solid #ffffff22;border-top-color:var(--p2);border-radius:50%;animation:s 1s linear infinite}
+@keyframes s{to{transform:rotate(360deg)}}
+
+footer{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:34px 0;color:var(--muted);font-size:13px;
+  border-top:1px solid var(--line);margin-top:40px;flex-wrap:wrap}
+
+@media print{
+  body{background:#fff;color:#000}
+  .hero,#inputGrid,.actions,footer .tag{display:none!important}
+  .card,.stat,.rec{background:#fff!important;border-color:#ccc!important}
+  .logo img{filter:none;mix-blend-mode:normal}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="logo" style="--w:150"><img src="logo.png" alt="Reserve Haus Media"></div>
+    <span class="tag">Free Creative Audit</span>
+  </header>
+
+  <section class="hero">
+    <h1>Will your ad <span>stop the scroll?</span></h1>
+    <p>Upload an ad photo or video. We check it against proven creative best practices and estimate its viral potential, how well it fits your campaign, and what to fix before you spend.</p>
+  </section>
+
+  <div class="grid" id="inputGrid">
+    <div class="card">
+      <h2><span class="step">1</span> Upload your creative</h2>
+      <div class="drop" id="drop" tabindex="0">
+        <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>
+        <strong>Drop a photo or video here</strong>
+        <small>or click to browse · JPG, PNG, WEBP, MP4, MOV, WEBM</small>
+        <input type="file" id="file" accept="image/*,video/*" hidden>
+      </div>
+      <div id="preview"></div>
+      <div class="fileinfo" id="fileinfo"><span id="fname"></span><button id="clear" type="button">Remove</button></div>
+      <p class="note" style="margin-top:14px;text-align:left">Your file is analyzed in your own browser and never uploaded anywhere.</p>
+    </div>
+
+    <div class="card">
+      <h2><span class="step">2</span> Tell us about the ad</h2>
+      <div class="row">
+        <div class="field">
+          <label for="platform">Platform</label>
+          <select id="platform">
+            <option value="tiktok">TikTok</option>
+            <option value="reels">Instagram Reels</option>
+            <option value="shorts">YouTube Shorts</option>
+            <option value="story">IG / FB Stories</option>
+            <option value="feed">Facebook / IG Feed</option>
+            <option value="youtube">YouTube In-stream</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="goal">Campaign goal</label>
+          <select id="goal">
+            <option value="awareness">Brand awareness / reach</option>
+            <option value="engagement">Engagement / followers</option>
+            <option value="traffic">Website traffic</option>
+            <option value="conversions">Sales / leads</option>
+          </select>
+        </div>
+      </div>
+      <div class="field">
+        <label for="hook">Hook or headline (the first line or on-screen text)</label>
+        <input type="text" id="hook" placeholder="e.g. Stop wasting money on ads that don't convert">
+      </div>
+      <div class="row">
+        <div class="field">
+          <label for="cta">Call to action</label>
+          <input type="text" id="cta" placeholder="e.g. Book a free call">
+        </div>
+        <div class="field">
+          <label for="emotion">Main emotion it creates</label>
+          <select id="emotion">
+            <option value="none">None / informational</option>
+            <option value="curiosity">Curiosity</option>
+            <option value="humor">Humor</option>
+            <option value="surprise">Surprise / shock</option>
+            <option value="inspiration">Inspiration</option>
+            <option value="fomo">Urgency / FOMO</option>
+            <option value="relatable">Relatable / "that's me"</option>
+          </select>
+        </div>
+      </div>
+      <label>What's in the creative?</label>
+      <div class="checks">
+        <label class="chk"><input type="checkbox" id="c_people"> People / faces visible</label>
+        <label class="chk"><input type="checkbox" id="c_captions"> Captions / on-screen text</label>
+        <label class="chk"><input type="checkbox" id="c_product"> Product clearly shown</label>
+        <label class="chk"><input type="checkbox" id="c_offer"> Offer or discount</label>
+        <label class="chk"><input type="checkbox" id="c_brand"> Brand or logo shown early</label>
+        <label class="chk"><input type="checkbox" id="c_ugc"> Native / UGC style look</label>
+        <label class="chk" id="audioChk"><input type="checkbox" id="c_audio"> Trending or original audio</label>
+        <label class="chk"><input type="checkbox" id="c_proof"> Social proof (reviews, results)</label>
+      </div>
+      <div style="margin-top:16px">
+        <button class="btn" id="run" disabled>Upload a creative to run the audit</button>
+        <div class="loading" id="loading"><div class="spin"></div><span id="loadtxt">Analyzing frames…</span></div>
+      </div>
+    </div>
+  </div>
+
+  <section id="results">
+    <div class="scores">
+      <div class="card ringcard">
+        <div class="ring" id="ringViral"></div>
+        <div><h3>Viral potential</h3><div class="verdict" id="vViral"></div><p id="pViral"></p></div>
+      </div>
+      <div class="card ringcard">
+        <div class="ring" id="ringFit"></div>
+        <div><h3>Campaign fit</h3><div class="verdict" id="vFit"></div><p id="pFit"></p></div>
+      </div>
+      <div class="card" id="bars"></div>
+    </div>
+
+    <div class="card mt">
+      <h2>What we detected</h2>
+      <div class="stats" id="stats"></div>
+    </div>
+
+    <div class="card mt">
+      <h2>Recommendations</h2>
+      <div class="recs" id="recs"></div>
+      <div class="actions">
+        <button class="btn ghost" id="print">Save report as PDF</button>
+        <button class="btn ghost" id="again">Audit another creative</button>
+      </div>
+    </div>
+    <p class="note">These scores are estimates based on creative best practices and the measurable traits of your file. No tool can guarantee that an ad will go viral. Before you scale your budget, test two or three variations with a small budget.</p>
+  </section>
+
+  <footer>
+    <div class="logo" style="--w:110"><img src="logo.png" alt="Reserve Haus Media"></div>
+    <span>© <span id="yr"></span> Reserve Haus Media · Free creative audit tool</span>
+  </footer>
+</div>
+
+<script>
+const $ = s => document.querySelector(s);
+$('#yr').textContent = new Date().getFullYear();
+
+const PLATFORMS = {
+  tiktok:  {name:'TikTok',            ratios:[[9,16]],        ideal:[9,34],  max:180, video:true},
+  reels:   {name:'Instagram Reels',   ratios:[[9,16]],        ideal:[7,30],  max:90,  video:true},
+  shorts:  {name:'YouTube Shorts',    ratios:[[9,16]],        ideal:[15,45], max:60,  video:true},
+  story:   {name:'Stories',           ratios:[[9,16]],        ideal:[5,15],  max:60,  video:false},
+  feed:    {name:'Facebook / IG Feed',ratios:[[4,5],[1,1]],   ideal:[6,30],  max:240, video:false},
+  youtube: {name:'YouTube In-stream', ratios:[[16,9]],        ideal:[15,30], max:180, video:true},
+};
+
+let media = null; // {type, url, el, file, w, h, duration}
+
+/* ---------- upload ---------- */
+const drop = $('#drop'), fileInput = $('#file');
+drop.onclick = () => fileInput.click();
+drop.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') fileInput.click(); };
+['dragenter','dragover'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add('over'); }));
+['dragleave','drop'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove('over'); }));
+drop.addEventListener('drop', e => { const f = e.dataTransfer.files[0]; if (f) loadFile(f); });
+fileInput.onchange = () => { if (fileInput.files[0]) loadFile(fileInput.files[0]); };
+$('#clear').onclick = resetUpload;
+
+function resetUpload(){
+  if (media) URL.revokeObjectURL(media.url);
+  media = null; fileInput.value = '';
+  $('#preview').style.display = 'none'; $('#preview').innerHTML = '';
+  $('#fileinfo').style.display = 'none'; drop.style.display = '';
+  const b = $('#run'); b.disabled = true; b.textContent = 'Upload a creative to run the audit';
+}
+
+async function loadFile(file){
+  const isImg = file.type.startsWith('image/'), isVid = file.type.startsWith('video/');
+  if (!isImg && !isVid) { alert('Please upload an image or video file.'); return; }
+  if (media) URL.revokeObjectURL(media.url);
+  const url = URL.createObjectURL(file);
+  const pv = $('#preview'); pv.innerHTML = '';
+  try {
+    if (isImg) {
+      const img = new Image(); img.src = url; await img.decode();
+      pv.appendChild(img);
+      media = {type:'image', url, el:img, file, w:img.naturalWidth, h:img.naturalHeight};
+    } else {
+      const v = document.createElement('video');
+      v.src = url; v.muted = true; v.playsInline = true; v.controls = true; v.preload = 'auto';
+      await new Promise((res, rej) => { v.onloadedmetadata = res; v.onerror = () => rej(new Error('video')); });
+      if (!isFinite(v.duration)) { // some recorded WebM files report no duration until seeked to the end
+        await new Promise(res => { v.ondurationchange = () => { if (isFinite(v.duration)) res(); }; v.currentTime = 1e7; setTimeout(res, 3000); });
+        v.currentTime = 0;
+      }
+      pv.appendChild(v);
+      media = {type:'video', url, el:v, file, w:v.videoWidth, h:v.videoHeight, duration:isFinite(v.duration) ? v.duration : 0};
+    }
+  } catch (e) {
+    alert('Sorry, this file could not be read by your browser. Try MP4 (H.264) for video or JPG/PNG for images.');
+    URL.revokeObjectURL(url); return;
+  }
+  pv.style.display = 'block'; drop.style.display = 'none';
+  $('#fname').textContent = `${file.name} · ${(file.size/1048576).toFixed(1)} MB`;
+  $('#fileinfo').style.display = 'flex';
+  $('#audioChk').classList.toggle('disabled', media.type === 'image');
+  const b = $('#run'); b.disabled = false; b.textContent = 'Run creative audit';
+}
+
+/* ---------- pixel analysis ---------- */
+const cv = document.createElement('canvas');
+const cx = cv.getContext('2d', {willReadFrequently:true});
+
+function frameStats(src, w, h){
+  const S = 180, k = Math.min(1, S / Math.max(w, h));
+  const W = Math.max(8, Math.round(w*k)), H = Math.max(8, Math.round(h*k));
+  cv.width = W; cv.height = H; cx.drawImage(src, 0, 0, W, H);
+  const d = cx.getImageData(0, 0, W, H).data, n = W*H, L = new Float32Array(n);
+  let sL=0,sL2=0,sS=0,rg=0,rg2=0,yb=0,yb2=0;
+  for (let i=0,p=0;i<n;i++,p+=4){
+    const r=d[p],g=d[p+1],b=d[p+2];
+    const l=.299*r+.587*g+.114*b; L[i]=l; sL+=l; sL2+=l*l;
+    const mx=Math.max(r,g,b), mn=Math.min(r,g,b); sS += mx ? (mx-mn)/mx : 0;
+    const a=r-g, c=.5*(r+g)-b; rg+=a; rg2+=a*a; yb+=c; yb2+=c*c;
+  }
+  const mL=sL/n, sdL=Math.sqrt(Math.max(0,sL2/n-mL*mL));
+  const mrg=rg/n, myb=yb/n;
+  const colorful = Math.sqrt(Math.max(0,rg2/n-mrg*mrg) + Math.max(0,yb2/n-myb*myb)) + .3*Math.sqrt(mrg*mrg+myb*myb);
+  let e=0, eC=0, nC=0, tot=0;
+  const x0=W*.25,x1=W*.75,y0=H*.25,y1=H*.75;
+  for (let y=1;y<H-1;y++) for (let x=1;x<W-1;x++){
+    const i=y*W+x, g=Math.abs(L[i+1]-L[i-1])+Math.abs(L[i+W]-L[i-W]);
+    const edge = g > 48; tot++; if (edge) e++;
+    if (x>=x0&&x<x1&&y>=y0&&y<y1){ nC++; if (edge) eC++; }
+  }
+  const ed = e/tot, edC = nC ? eC/nC : 0;
+  return {brightness:mL/255, contrast:sdL/255, saturation:sS/n, colorful, edge:ed, center: ed ? edC/ed : 1, L, W, H};
+}
+
+function lumaDiff(a, b){
+  if (!a || !b || a.L.length !== b.L.length) return 0;
+  let s=0; for (let i=0;i<a.L.length;i++) s += Math.abs(a.L[i]-b.L[i]);
+  return s / a.L.length / 255;
+}
+
+function seek(v, t){
+  return new Promise(res => {
+    let done = false;
+    const fin = () => { if (!done) { done = true; v.removeEventListener('seeked', fin); res(); } };
+    v.addEventListener('seeked', fin); v.currentTime = t; setTimeout(fin, 2500);
+  });
+}
+
+async function analyzeVideo(){
+  const v = media.el, D = media.duration || 0;
+  v.pause();
+  const hookT = [0.05, .5, 1, 1.5, 2, 2.5, 3].filter(t => t < D);
+  const rest = []; const N = 12;
+  for (let i=1;i<=N;i++){ const t = 3 + (D-3)*i/(N+1); if (t > 3 && t < D) rest.push(t); }
+  const all = [...hookT, ...rest]; const frames = [];
+  for (let i=0;i<all.length;i++){
+    $('#loadtxt').textContent = `Analyzing frame ${i+1} of ${all.length}…`;
+    await seek(v, all[i]); frames.push({t:all[i], s:frameStats(v, media.w, media.h)});
+  }
+  await seek(v, 0);
+  const hookFrames = frames.filter(f => f.t <= 3.01);
+  let hookMotion = 0;
+  for (let i=1;i<hookFrames.length;i++) hookMotion += lumaDiff(hookFrames[i-1].s, hookFrames[i].s);
+  hookMotion = hookFrames.length > 1 ? hookMotion / (hookFrames.length-1) : 0;
+  let cuts = 0, diffs = [];
+  for (let i=1;i<frames.length;i++){ const df = lumaDiff(frames[i-1].s, frames[i].s); diffs.push(df); if (df > .14) cuts++; }
+  const avg = k => frames.reduce((a,f)=>a+f.s[k],0)/frames.length;
+  return {
+    first: frames[0].s, hookMotion, cuts, changeRate: D ? cuts / D * 10 : 0,
+    brightness:avg('brightness'), contrast:avg('contrast'), saturation:avg('saturation'),
+    colorful:avg('colorful'), edge:avg('edge'), center:avg('center'),
+  };
+}
+
+/* ---------- copy analysis ---------- */
+const POWER = ['free','new','secret','proven','instant','easy','stop','never','why','how','mistake','best','worst','hack','truth','finally','you','your','now','only','save','results','guaranteed','exclusive','limited'];
+const CTA_VERBS = ['shop','buy','get','try','book','sign','join','start','download','claim','learn','order','call','subscribe','discover','grab','save','apply','register','watch','follow','visit','message','dm','tap','swipe','click'];
+function textScore(s){
+  s = (s||'').trim(); if (!s) return {score:0, empty:true, words:0, hits:[]};
+  const lw = s.toLowerCase(), words = lw.split(/\s+/).filter(Boolean);
+  let score = 40; const hits = [];
+  if (words.length >= 3 && words.length <= 12) score += 20; else if (words.length > 18) score -= 15;
+  if (/\?/.test(s)) { score += 10; hits.push('question'); }
+  if (/\d/.test(s)) { score += 10; hits.push('number'); }
+  const p = POWER.filter(w => words.some(x => x.replace(/[^a-z]/g,'') === w));
+  if (p.length) { score += Math.min(20, p.length*8); hits.push('power words'); }
+  if (/\p{Extended_Pictographic}/u.test(s)) { score += 5; hits.push('emoji'); }
+  return {score:Math.max(0,Math.min(100,score)), empty:false, words:words.length, hits};
+}
+function ctaScore(s){
+  s = (s||'').trim().toLowerCase(); if (!s) return 0;
+  const words = s.split(/\s+/);
+  let sc = 50;
+  if (CTA_VERBS.some(v => words[0].replace(/[^a-z]/g,'').startsWith(v))) sc += 30;
+  else if (CTA_VERBS.some(v => s.includes(v))) sc += 15;
+  if (words.length <= 5) sc += 10;
+  if (/free|today|now|%|off|limited/.test(s)) sc += 10;
+  return Math.min(100, sc);
+}
+
+/* ---------- scoring ---------- */
+const clamp = x => Math.max(0, Math.min(100, Math.round(x)));
+const band = (x, lo, hi, soft) => x >= lo && x <= hi ? 100 : Math.max(0, 100 - (x < lo ? lo-x : x-hi) / soft * 100);
+
+function audit(px){
+  const P = PLATFORMS[$('#platform').value], goal = $('#goal').value, emo = $('#emotion').value;
+  const c = id => $('#'+id).checked;
+  const isVid = media.type === 'video';
+  const hook = textScore($('#hook').value), cta = ctaScore($('#cta').value);
+  const recs = [];
+  const add = (level, title, detail) => recs.push({level, title, detail});
+
+  // platform fit
+  const ar = media.w / media.h;
+  const arDist = Math.min(...P.ratios.map(([a,b]) => Math.abs(Math.log(ar/(a/b)))));
+  const arScore = arDist < .04 ? 100 : arDist < .15 ? 70 : arDist < .4 ? 40 : 15;
+  const short = Math.min(media.w, media.h);
+  const resScore = short >= 1080 ? 100 : short >= 720 ? 75 : short >= 480 ? 45 : 20;
+  let durScore = 100;
+  if (isVid) {
+    const D = media.duration;
+    durScore = D > P.max ? 20 : band(D, P.ideal[0], P.ideal[1], 25);
+  }
+  let formatScore = 100;
+  if (P.video && !isVid) formatScore = 55;
+  const platform = clamp(arScore*.4 + resScore*.25 + durScore*.2 + formatScore*.15);
+
+  const ratioName = P.ratios.map(([a,b]) => `${a}:${b}`).join(' or ');
+  if (arScore < 70) add('fix', `Resize to ${ratioName} for ${P.name}`, `Your creative is ${fmtRatio(media.w, media.h)}. On ${P.name}, a different shape gets cropped or letterboxed and takes up less of the screen, so fewer people stop on it.`);
+  else if (arScore < 100) add('improve', `Get closer to ${ratioName}`, `Your ${fmtRatio(media.w, media.h)} format is close, but an exact ${ratioName} frame uses the full placement.`);
+  else add('good', 'The aspect ratio is right for the platform', `${ratioName} uses all of the available screen on ${P.name}.`);
+  if (resScore < 75) add('fix', 'Export at a higher resolution', `The shortest side is ${short}px. Export at 1080px or more so the platform's compression doesn't make it look blurry.`);
+  else if (resScore < 100) add('improve', 'Go up to 1080p', `${short}px works, but 1080px or more looks sharper in feeds.`);
+  if (isVid && durScore < 70) {
+    const D = media.duration;
+    add(D > P.ideal[1] ? 'fix' : 'improve',
+      D > P.ideal[1] ? `Cut it to ${P.ideal[1]}s or less` : `Consider a slightly longer cut`,
+      `It runs ${D.toFixed(1)}s. Ads on ${P.name} usually perform best at ${P.ideal[0]} to ${P.ideal[1]}s. ${D > P.ideal[1] ? 'Shorter videos get watched to the end more often, and the algorithm rewards that.' : 'A little more time lets you show the payoff and the CTA.'}`);
+  }
+  if (P.video && !isVid) add('improve', `${P.name} favors video`, 'A still image can work here, but a short video with motion in the first second usually gets more reach.');
+
+  // visual quality
+  const bS = band(px.brightness, .3, .72, .25);
+  const cS = band(px.contrast, .17, .38, .12);
+  const sharp = band(px.edge, .035, .22, .06);
+  const colS = band(px.colorful, 35, 140, 30);
+  const visual = clamp(bS*.25 + cS*.3 + sharp*.25 + colS*.2);
+  if (bS < 70) add(px.brightness < .3 ? 'fix' : 'improve', px.brightness < .3 ? 'The creative is too dark' : 'Highlights are blown out',
+    px.brightness < .3 ? 'Dark creatives disappear on dimmed phone screens. Lift the exposure or add a bright subject or text panel.' : 'Very bright images lose detail. Bring the highlights down so the subject stands out.');
+  if (cS < 70) add('improve', 'Add more contrast', 'Low contrast looks flat in a busy feed. Use a strong light/dark difference between the subject and the background, and make the text high-contrast.');
+  if (px.edge < .035) add('improve', 'The image looks soft or empty', 'There is very little detail. Check focus and sharpness, or add a clear subject or text.');
+  else if (px.edge > .22) add('improve', 'The frame looks cluttered', 'Too much is going on visually. Simplify the background so the eye lands on one focal point.');
+  if (colS < 60) add('improve', 'Use bolder colors', 'Muted colors blend into the feed. One bold accent color (like your brand purple) helps stop the scroll.');
+  if (visual >= 75) add('good', 'Strong visual quality', 'Exposure, contrast and detail are all in a healthy range.');
+
+  // hook
+  let hookS;
+  if (isVid) {
+    const mot = band(px.hookMotion, .05, .35, .05);
+    const first = (band(px.first.contrast, .17, .4, .12) + band(px.first.brightness, .28, .75, .25)) / 2;
+    hookS = clamp(mot*.4 + first*.2 + (hook.empty ? 0 : hook.score)*.3 + (c('c_captions') ? 10 : 0));
+    if (px.hookMotion < .05) add('fix', 'The first 3 seconds are too static', 'There is very little movement or change at the start. Open with motion, a quick cut, a face or a bold text pop, because most viewers decide within about 1.5 seconds.');
+    else add('good', 'Good movement in the opening', 'There is visual change in the first 3 seconds, which helps stop the scroll.');
+    if (px.changeRate < 1.2 && media.duration > 8) add('improve', 'Speed up the pacing', 'The video changes slowly. Short-form ads tend to hold attention better with a cut or new visual every 2 to 3 seconds.');
+  } else {
+    const thumb = (band(px.colorful, 40, 140, 30) + band(px.contrast, .18, .4, .12) + band(px.center, 1.05, 3, .5)) / 3;
+    hookS = clamp(thumb*.55 + (hook.empty ? 0 : hook.score)*.35 + (c('c_people') ? 10 : 0));
+    if (px.center < 1.05) add('improve', 'Make the focal point clearer', 'The main detail isn\'t concentrated in the center. Put the subject or product where the eye lands first.');
+  }
+  if (hook.empty) add('fix', 'Add a hook headline', 'Give viewers a reason to stop: name a problem, use a bold claim, ask a question or show a result. Example: "We tripled ROAS in 30 days. Here\'s how."');
+  else if (hook.score < 60) add('improve', 'Sharpen the hook', `Keep it to 3 to 12 words${hook.words > 12 ? ` (yours is ${hook.words})` : ''}. Add a number, a question or a direct "you" so it feels personal.`);
+  else add('good', 'Strong hook copy', `Your hook uses ${hook.hits.length ? hook.hits.join(', ') : 'a tight length'}, which gets attention.`);
+
+  // engagement triggers
+  let eng = 20;
+  if (c('c_people')) eng += 18; else add('improve', 'Show a human face', 'Creatives with faces, especially looking at the camera, tend to get more attention and trust.');
+  if (c('c_captions')) eng += 14; else add(isVid ? 'fix' : 'improve', 'Add captions or on-screen text', 'Most social video is watched with the sound off. Without text, your message is lost.');
+  if (emo !== 'none') eng += 20; else add('improve', 'Make people feel something', 'Shareable ads trigger an emotion: humor, curiosity, surprise or "that\'s so me". Informational ads rarely spread on their own.');
+  if (c('c_ugc')) eng += 12; else if (['tiktok','reels','shorts','story'].includes($('#platform').value)) add('improve', 'Make it look native to the platform', 'Overly polished ads get skipped on short-form platforms. A creator-style, phone-shot look usually performs better.');
+  if (isVid) { if (c('c_audio')) eng += 10; else add('improve', 'Use trending or original audio', 'Sound drives discovery on TikTok and Reels. Pair the video with a trending sound or a strong voiceover.'); }
+  else eng += 5;
+  if (c('c_proof')) eng += 6;
+  const engagement = clamp(eng);
+  if (['humor','surprise','relatable'].includes(emo)) add('good', 'High-share emotion', `${emo[0].toUpperCase()+emo.slice(1)} content is among the most-shared types on social.`);
+
+  // message & CTA
+  let msg = 25;
+  if (cta) msg += cta*.35; else add(goal === 'awareness' ? 'improve' : 'fix', 'Add a clear call to action', 'Tell people exactly what to do next: "Book a free call", "Shop the drop", "Get 20% off".');
+  if (cta && cta < 70) add('improve', 'Make the CTA stronger', 'Start with an action verb and keep it to 5 words or fewer. Add urgency if it is true ("today", "limited").');
+  if (c('c_product')) msg += 15;
+  if (c('c_brand')) msg += 10;
+  if (c('c_offer')) msg += 8;
+  if (c('c_proof')) msg += 7;
+  if (goal === 'conversions' || goal === 'traffic') {
+    if (!c('c_product')) { msg -= 10; add('fix', 'Show the product or service clearly', `With a ${goal} goal, viewers need to see what they're getting before they click.`); }
+    if (!c('c_offer') && goal === 'conversions') add('improve', 'Give them a reason to buy now', 'An offer, bonus or guarantee lowers the barrier to buying. Without one, people tend to put it off.');
+    if (!c('c_proof')) add('improve', 'Add social proof', 'Reviews, star ratings, before/after results or client logos build the trust people need before they buy.');
+  }
+  if (goal === 'awareness' && !c('c_brand')) add('improve', 'Show your brand early', 'For awareness, people should know who the ad is from in the first 3 seconds. Otherwise the views don\'t help brand recall.');
+  const message = clamp(msg);
+
+  // overall
+  const viral = clamp(hookS*.35 + engagement*.3 + visual*.2 + platform*.15);
+  const wMsg = goal === 'conversions' ? .4 : goal === 'traffic' ? .35 : goal === 'engagement' ? .25 : .25;
+  const social = goal === 'awareness' || goal === 'engagement';
+  const fit = clamp(message*wMsg + platform*.25 + visual*.2 + hookS*(.55 - wMsg - (social ? .1 : 0)) + (social ? engagement*.1 : 0));
+
+  const order = {fix:0, improve:1, good:2};
+  recs.sort((a,b) => order[a.level] - order[b.level]);
+  return {viral, fit, cats:{'Scroll-stopping hook':hookS, 'Engagement triggers':engagement, 'Visual quality':visual, 'Platform fit':platform, 'Message & CTA':message}, recs, P, ar};
+}
+
+function fmtRatio(w, h){
+  const g = (a,b) => b ? g(b, a%b) : a, d = g(w,h), a = w/d, b = h/d;
+  if (a <= 32 && b <= 32) return `${a}:${b}`;
+  return (w/h).toFixed(2) + ':1';
+}
+
+/* ---------- render ---------- */
+const color = s => s >= 75 ? 'var(--good)' : s >= 55 ? 'var(--p2)' : s >= 40 ? 'var(--mid)' : 'var(--bad)';
+function ring(el, score){
+  const r = 52, C = 2*Math.PI*r;
+  el.innerHTML = `<svg width="118" height="118"><circle cx="59" cy="59" r="${r}" stroke="#251b3d" stroke-width="10" fill="none"/>
+    <circle cx="59" cy="59" r="${r}" stroke="${color(score)}" stroke-width="10" fill="none" stroke-linecap="round"
+    stroke-dasharray="${C}" stroke-dashoffset="${C}" style="transition:stroke-dashoffset 1s cubic-bezier(.2,.8,.2,1)"/></svg>
+    <div class="val"><div>${score}<small>/ 100</small></div></div>`;
+  requestAnimationFrame(() => requestAnimationFrame(() => { el.querySelectorAll('circle')[1].style.strokeDashoffset = C*(1-score/100); }));
+}
+function verdict(s, kind){
+  if (kind === 'viral') {
+    if (s >= 75) return ['High viral potential', 'It has the traits that tend to get shared. Launch it and scale what works.'];
+    if (s >= 55) return ['Promising', 'A few changes could push it into shareable territory.'];
+    if (s >= 40) return ['Unlikely to spread', 'It may run, but it probably won\'t grow organically.'];
+    return ['Low viral potential', 'Rework the hook and engagement triggers before you spend.'];
+  }
+  if (s >= 75) return ['Will help the campaign', 'It is well matched to your goal and platform.'];
+  if (s >= 55) return ['Likely helps, with fixes', 'Fix the red items below for better results.'];
+  if (s >= 40) return ['Weak fit', 'It may get views but won\'t move your goal much.'];
+  return ['Not campaign-ready', 'There are important gaps for this goal and platform.'];
+}
+const esc = s => String(s).replace(/[&<>"]/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]));
+
+function render(res, px){
+  $('#results').style.display = 'block';
+  ring($('#ringViral'), res.viral); ring($('#ringFit'), res.fit);
+  const [vv, pv] = verdict(res.viral, 'viral'), [vf, pf] = verdict(res.fit, 'fit');
+  $('#vViral').textContent = vv; $('#vViral').style.color = color(res.viral); $('#pViral').textContent = pv;
+  $('#vFit').textContent = vf; $('#vFit').style.color = color(res.fit); $('#pFit').textContent = pf;
+
+  $('#bars').innerHTML = '<h2>Score breakdown</h2>' + Object.entries(res.cats).map(([k,v]) =>
+    `<div class="bar"><div class="lbl"><span>${k}</span><span>${v}</span></div><div class="track"><div class="fill" data-w="${v}" style="background:${color(v)}"></div></div></div>`).join('');
+  requestAnimationFrame(() => requestAnimationFrame(() => document.querySelectorAll('.fill').forEach(f => f.style.width = f.dataset.w + '%')));
+
+  const st = [
+    ['Format', media.type === 'video' ? 'Video' : 'Image'],
+    ['Dimensions', `${media.w}×${media.h}`],
+    ['Aspect ratio', fmtRatio(media.w, media.h)],
+  ];
+  if (media.type === 'video') {
+    st.push(['Duration', media.duration.toFixed(1) + 's']);
+    st.push(['Hook motion (0–3s)', px.hookMotion >= .05 ? 'Dynamic' : px.hookMotion >= .025 ? 'Moderate' : 'Static']);
+    st.push(['Scene changes', `~${px.cuts}`]);
+  }
+  st.push(['Brightness', Math.round(px.brightness*100) + '%']);
+  st.push(['Contrast', px.contrast >= .17 ? 'Good' : 'Low']);
+  st.push(['Colorfulness', px.colorful >= 60 ? 'Vivid' : px.colorful >= 35 ? 'Moderate' : 'Muted']);
+  st.push(['Detail', px.edge < .035 ? 'Soft' : px.edge > .22 ? 'Busy' : 'Balanced']);
+  $('#stats').innerHTML = st.map(([k,v]) => `<div class="stat"><b>${esc(v)}</b><span>${k}</span></div>`).join('');
+
+  const lbl = {fix:'Fix first', improve:'Improve', good:'Working'};
+  $('#recs').innerHTML = res.recs.map(r =>
+    `<div class="rec ${r.level}"><span class="pill">${lbl[r.level]}</span><div><h4>${esc(r.title)}</h4><p>${esc(r.detail)}</p></div></div>`).join('');
+  $('#results').scrollIntoView({behavior:'smooth', block:'start'});
+}
+
+$('#run').onclick = async () => {
+  if (!media) return;
+  const b = $('#run'); b.disabled = true; $('#loading').style.display = 'flex';
+  $('#loadtxt').textContent = 'Analyzing…';
+  try {
+    const px = media.type === 'video' ? await analyzeVideo() : frameStats(media.el, media.w, media.h);
+    render(audit(px), px);
+  } catch (e) {
+    console.error(e); alert('Something went wrong while analyzing this file. Please try a different format.');
+  } finally { b.disabled = false; $('#loading').style.display = 'none'; }
+};
+$('#print').onclick = () => window.print();
+$('#again').onclick = () => { resetUpload(); $('#results').style.display = 'none'; window.scrollTo({top:0, behavior:'smooth'}); };
+</script>
+</body>
+</html>
