@@ -114,6 +114,25 @@ input[type=text]:focus,select:focus{border-color:var(--p)}
 .spin{width:18px;height:18px;border:2px solid #ffffff22;border-top-color:var(--p2);border-radius:50%;animation:s 1s linear infinite}
 @keyframes s{to{transform:rotate(360deg)}}
 
+/* link input */
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:#0f0a1c;border:1px solid var(--line);border-radius:12px;padding:4px;margin-bottom:14px}
+.tab{background:none;border:0;color:var(--muted);font:600 14px/1 inherit;font-family:inherit;padding:10px;border-radius:9px;cursor:pointer}
+.tab.active{background:linear-gradient(90deg,#7c3aed,#a855f7);color:#fff}
+.linkrow{display:flex;gap:8px}
+.linkrow input{flex:1;font-size:15px;padding:13px 14px}
+.linkrow .btn{width:auto;margin:0;padding:0 20px;font-size:15px}
+.hint{display:block;color:var(--muted);font-size:12.5px;margin-top:8px}
+.plats{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.plats span{font-size:11.5px;border:1px solid var(--line);background:#0f0a1c;color:var(--p3);padding:3px 9px;border-radius:999px}
+#linkStatus{margin-top:12px;font-size:13.5px}
+#linkStatus .ok{color:var(--good)}#linkStatus .warn{color:var(--mid)}#linkStatus .err{color:var(--bad)}
+.postcard{display:flex;gap:12px;align-items:center;background:#0f0a1c;border:1px solid var(--line);border-radius:12px;padding:10px;margin-top:10px}
+.postcard img{width:64px;height:64px;object-fit:cover;border-radius:8px;flex:none;background:#000}
+.postcard b{display:block;font-size:14px}.postcard small{color:var(--muted);font-size:12.5px;display:block;max-height:3.1em;overflow:hidden}
+#preview iframe{display:block;border:0;margin:0 auto;width:100%}
+#preview iframe.v{max-width:325px;height:580px}
+#preview iframe.h{aspect-ratio:16/9;height:auto}
+.auto{font-size:11px;color:var(--p3);margin-left:6px}
 footer{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:34px 0;color:var(--muted);font-size:13px;
   border-top:1px solid var(--line);margin-top:40px;flex-wrap:wrap}
 
@@ -134,21 +153,30 @@ footer{display:flex;align-items:center;justify-content:space-between;gap:14px;pa
 
   <section class="hero">
     <h1>Will your ad <span>stop the scroll?</span></h1>
-    <p>Upload an ad photo or video. We check it against proven creative best practices and estimate its viral potential, how well it fits your campaign, and what to fix before you spend.</p>
+    <p>Paste a link to your ad (or upload the file). We check it against proven creative best practices and estimate its viral potential, how well it fits your campaign, and what to fix before you spend.</p>
   </section>
 
   <div class="grid" id="inputGrid">
     <div class="card">
-      <h2><span class="step">1</span> Upload your creative</h2>
+      <h2><span class="step">1</span> Add your creative</h2>
+      <div class="tabs"><button class="tab active" type="button" data-mode="link">🔗 Paste a link</button><button class="tab" type="button" data-mode="file">⬆ Upload a file</button></div>
+      <div id="linkBox">
+        <div class="linkrow"><input type="text" id="url" placeholder="Paste the post or video link here" inputmode="url" autocomplete="off"><button class="btn" id="go" type="button">Check</button></div>
+        <div class="plats"><span>TikTok</span><span>YouTube &amp; Shorts</span><span>Instagram Reels</span><span>Facebook</span><span>Image / video URL</span></div>
+        <small class="hint">Just copy the link from the app (Share → Copy link) and paste it. Tip: press <b>Ctrl+V</b> anywhere to paste a screenshot of the ad too.</small>
+        <div id="linkStatus"></div>
+      </div>
+      <div id="fileBox" hidden>
       <div class="drop" id="drop" tabindex="0">
         <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>
         <strong>Drop a photo or video here</strong>
         <small>or click to browse · JPG, PNG, WEBP, MP4, MOV, WEBM</small>
         <input type="file" id="file" accept="image/*,video/*" hidden>
       </div>
+      </div>
       <div id="preview"></div>
       <div class="fileinfo" id="fileinfo"><span id="fname"></span><button id="clear" type="button">Remove</button></div>
-      <p class="note" style="margin-top:14px;text-align:left">Your file is analyzed in your own browser and never uploaded anywhere.</p>
+      <p class="note" style="margin-top:14px;text-align:left">Everything is analyzed in your own browser. Files are never uploaded anywhere.</p>
     </div>
 
     <div class="card">
@@ -209,7 +237,7 @@ footer{display:flex;align-items:center;justify-content:space-between;gap:14px;pa
         <label class="chk"><input type="checkbox" id="c_proof"> Social proof (reviews, results)</label>
       </div>
       <div style="margin-top:16px">
-        <button class="btn" id="run" disabled>Upload a creative to run the audit</button>
+        <button class="btn" id="run" disabled>Paste a link or upload a creative first</button>
         <div class="loading" id="loading"><div class="spin"></div><span id="loadtxt">Analyzing frames…</span></div>
       </div>
     </div>
@@ -276,11 +304,173 @@ fileInput.onchange = () => { if (fileInput.files[0]) loadFile(fileInput.files[0]
 $('#clear').onclick = resetUpload;
 
 function resetUpload(){
-  if (media) URL.revokeObjectURL(media.url);
+  if (media && media.url && media.url.startsWith('blob:')) URL.revokeObjectURL(media.url);
   media = null; fileInput.value = '';
   $('#preview').style.display = 'none'; $('#preview').innerHTML = '';
   $('#fileinfo').style.display = 'none'; drop.style.display = '';
-  const b = $('#run'); b.disabled = true; b.textContent = 'Upload a creative to run the audit';
+  $('#linkStatus').innerHTML = ''; $('#url').value = '';
+  document.querySelectorAll('.auto').forEach(a => a.remove());
+  const b = $('#run'); b.disabled = true; b.textContent = 'Paste a link or upload a creative first';
+}
+
+/* ---------- tabs ---------- */
+function setMode(m){
+  document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.dataset.mode === m));
+  $('#linkBox').hidden = m !== 'link'; $('#fileBox').hidden = m !== 'file';
+}
+document.querySelectorAll('.tab').forEach(t => t.onclick = () => setMode(t.dataset.mode));
+
+/* ---------- paste a link ---------- */
+const urlIn = $('#url');
+$('#go').onclick = () => checkLink(urlIn.value);
+urlIn.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); checkLink(urlIn.value); } });
+urlIn.addEventListener('paste', () => setTimeout(() => checkLink(urlIn.value), 30));
+
+// Ctrl+V anywhere: screenshots become a file upload, links get checked
+document.addEventListener('paste', e => {
+  const items = [...(e.clipboardData?.items || [])];
+  const img = items.find(i => i.kind === 'file' && /^(image|video)\//.test(i.type));
+  if (img) { e.preventDefault(); setMode('file'); const f = img.getAsFile(); loadFile(new File([f], f.name || 'pasted-screenshot.png', {type:f.type})); return; }
+  if (e.target === urlIn || /^(INPUT|TEXTAREA)$/.test(e.target.tagName)) return;
+  const txt = e.clipboardData?.getData('text') || '';
+  if (/^https?:\/\//i.test(txt.trim())) { e.preventDefault(); setMode('link'); urlIn.value = txt.trim(); checkLink(txt); }
+});
+
+const VERT = {w:1080,h:1920}, HORZ = {w:1920,h:1080}, FEED = {w:1080,h:1350};
+function parseLink(raw){
+  let u; try { u = new URL(raw.trim()); } catch { return null; }
+  const host = u.hostname.toLowerCase().replace(/^(www|m|mobile)\./,''), p = u.pathname;
+  let m;
+  if (host === 'youtu.be' || host.endsWith('youtube.com')) {
+    const id = host === 'youtu.be' ? p.slice(1).split('/')[0] : (m = p.match(/\/(shorts|embed|live|v)\/([\w-]{6,})/)) ? m[2] : u.searchParams.get('v');
+    if (!id) return {site:'youtube', bad:true};
+    const short = /\/shorts\//.test(p);
+    return {site:'youtube', id, platform: short ? 'shorts' : 'youtube', size: short ? VERT : HORZ, video:true, clean:`https://www.youtube.com/watch?v=${id}`};
+  }
+  if (host.endsWith('tiktok.com')) {
+    m = p.match(/\/video\/(\d+)/) || p.match(/\/photo\/(\d+)/);
+    return {site:'tiktok', id: m ? m[1] : '', platform:'tiktok', size:VERT, video:!/\/photo\//.test(p), clean:u.origin + u.pathname};
+  }
+  if (host.endsWith('instagram.com')) {
+    m = p.match(/\/(reel|reels|p|tv)\/([\w-]+)/);
+    if (!m) return {site:'instagram', bad:true};
+    const reel = /reel|tv/.test(m[1]);
+    return {site:'instagram', id:m[2], platform: reel ? 'reels' : 'feed', size: reel ? VERT : FEED, video:reel, clean:`https://www.instagram.com/${reel?'reel':'p'}/${m[2]}/`};
+  }
+  if (host.endsWith('facebook.com') || host === 'fb.watch') {
+    const reel = /\/reels?\//.test(p);
+    return {site:'facebook', platform: reel ? 'reels' : 'feed', size: reel ? VERT : FEED, video: reel || /video|watch|fb\.watch/.test(host + p), clean:u.href};
+  }
+  if (/\.(jpe?g|png|webp|gif)$/i.test(p)) return {site:'direct', kind:'image', clean:u.href};
+  if (/\.(mp4|webm|mov|m4v)$/i.test(p)) return {site:'direct', kind:'video', clean:u.href};
+  return {site:'unknown'};
+}
+
+// load an image and confirm the browser lets us read its pixels
+function readableImage(src){
+  return new Promise(res => {
+    if (!src) return res(null);
+    const img = new Image(); img.crossOrigin = 'anonymous'; img.referrerPolicy = 'no-referrer';
+    img.onload = () => { try { const c = document.createElement('canvas'); c.width = c.height = 4; c.getContext('2d').drawImage(img,0,0,4,4); c.getContext('2d').getImageData(0,0,1,1); res(img); } catch { res(null); } };
+    img.onerror = () => res(null); img.src = src; setTimeout(() => res(null), 8000);
+  });
+}
+async function getJSON(url){ try { const r = await fetch(url); return r.ok ? await r.json() : null; } catch { return null; } }
+
+let linkToken = 0;
+async function checkLink(raw){
+  raw = (raw || '').trim(); if (!raw) return;
+  const st = $('#linkStatus'), info = parseLink(raw), token = ++linkToken;
+  if (!info) { st.innerHTML = '<span class="err">That doesn\'t look like a link. Copy it from the app with Share → Copy link.</span>'; return; }
+  if (info.bad) { st.innerHTML = '<span class="err">Please paste the link to a specific post or video, not a profile page.</span>'; return; }
+  if (info.site === 'unknown') { st.innerHTML = '<span class="err">This site isn\'t supported yet. Try a TikTok, YouTube, Instagram or Facebook link, or upload the file.</span>'; return; }
+  st.innerHTML = '<span class="warn">Reading the post…</span>';
+  if (media && media.url && media.url.startsWith('blob:')) URL.revokeObjectURL(media.url);
+  media = null;
+
+  // direct image / video file links
+  if (info.site === 'direct') {
+    try {
+      if (info.kind === 'image') {
+        const img = await readableImage(info.clean); if (!img) throw 0;
+        showPreview(img); media = {type:'image', url:info.clean, el:img, w:img.naturalWidth, h:img.naturalHeight, source:'url'};
+      } else {
+        const v = document.createElement('video'); v.crossOrigin = 'anonymous'; v.src = info.clean; v.muted = true; v.playsInline = true; v.controls = true; v.preload = 'auto';
+        await new Promise((res, rej) => { v.onloadedmetadata = res; v.onerror = rej; setTimeout(rej, 15000); });
+        showPreview(v); media = {type:'video', url:info.clean, el:v, w:v.videoWidth, h:v.videoHeight, duration:isFinite(v.duration) ? v.duration : 0, source:'url'};
+      }
+    } catch { if (token === linkToken) st.innerHTML = '<span class="err">That file\'s website doesn\'t allow it to be analyzed from here. Download it and use “Upload a file” instead.</span>'; return; }
+    if (token !== linkToken) return;
+    st.innerHTML = '<span class="ok">✓ File loaded — full analysis available.</span>';
+    return ready();
+  }
+
+  // social posts
+  let meta = {title:'', author:'', thumb:''};
+  if (info.site === 'youtube') {
+    const j = await getJSON('https://www.youtube.com/oembed?format=json&url=' + encodeURIComponent(info.clean));
+    if (j) meta = {title:j.title || '', author:j.author_name || '', thumb:''};
+    meta.thumb = `https://i.ytimg.com/vi/${info.id}/hqdefault.jpg`;
+    meta.embed = `https://www.youtube.com/embed/${info.id}`;
+  } else if (info.site === 'tiktok') {
+    const j = await getJSON('https://www.tiktok.com/oembed?url=' + encodeURIComponent(raw));
+    if (j) { meta = {title:j.title || '', author:j.author_name || '', thumb:j.thumbnail_url || ''}; const m = (j.html || '').match(/data-video-id="(\d+)"|player\/v1\/(\d+)/); if (m) info.id = m[1] || m[2]; }
+    if (info.id) meta.embed = `https://www.tiktok.com/player/v1/${info.id}?music_info=1&description=1`;
+  } else if (info.site === 'instagram') {
+    meta.embed = `https://www.instagram.com/${info.video ? 'reel' : 'p'}/${info.id}/embed/captioned/`;
+  } else if (info.site === 'facebook') {
+    meta.embed = `https://www.facebook.com/plugins/${info.video ? 'video' : 'post'}.php?href=${encodeURIComponent(info.clean)}&show_text=true`;
+  }
+  const thumbImg = await readableImage(meta.thumb);
+  if (token !== linkToken) return;
+
+  // preview: the real embedded post
+  const pv = $('#preview'); pv.innerHTML = '';
+  if (meta.embed) { const f = document.createElement('iframe'); f.src = meta.embed; f.className = info.size === HORZ ? 'h' : 'v'; f.allow = 'encrypted-media; picture-in-picture'; f.loading = 'lazy'; f.referrerPolicy = 'strict-origin-when-cross-origin'; pv.appendChild(f); }
+  else if (meta.thumb) { const i = new Image(); i.src = meta.thumb; pv.appendChild(i); }
+  pv.style.display = pv.children.length ? 'block' : 'none';
+
+  $('#platform').value = info.platform;
+  media = {type: info.video ? 'video' : 'image', source:'link', site:info.site, assumed:true, url:info.clean,
+           w:info.size.w, h:info.size.h, duration:0, thumb:thumbImg, title:meta.title, author:meta.author};
+  const n = autofill(meta.title);
+  const siteName = {youtube:'YouTube', tiktok:'TikTok', instagram:'Instagram', facebook:'Facebook'}[info.site];
+  st.innerHTML = `<div class="postcard">${meta.thumb ? `<img src="${esc(meta.thumb)}" alt="" referrerpolicy="no-referrer">` : ''}<div><b>${esc(meta.author ? acct(meta.author, info.site) : (info.video ? 'Video' : 'Post') + ' found')} · ${siteName}</b><small>${esc(meta.title || 'Caption not available from this platform.')}</small></div></div>
+    <div style="margin-top:8px">${thumbImg ? '<span class="ok">✓ Post found. Visuals checked from the cover image.</span>' : '<span class="warn">✓ Post found. This platform hides the video file, so visuals can\'t be measured. Press Ctrl+V to paste a screenshot for a full visual check.</span>'}
+    ${n ? `<br><span class="ok">✓ Auto-filled ${n} field${n > 1 ? 's' : ''} in step 2 from the caption — please check them.</span>` : '<br><span class="hint" style="display:inline">Fill in step 2 (hook, CTA, what\'s in the ad) for an accurate score.</span>'}</div>`;
+  ready();
+}
+const acct = (a, site) => site === 'youtube' ? a : '@' + a.replace(/^@/,'');
+function showPreview(el){ const pv = $('#preview'); pv.innerHTML = ''; pv.appendChild(el); pv.style.display = 'block'; }
+function ready(){
+  $('#audioChk').classList.toggle('disabled', media.type === 'image');
+  const b = $('#run'); b.disabled = false; b.textContent = 'Run creative audit';
+}
+
+// read the caption and pre-fill step 2
+function autofill(text){
+  document.querySelectorAll('.auto').forEach(a => a.remove());
+  if (!text) return 0;
+  let n = 0;
+  const mark = id => { const el = $('#' + id), lab = el.closest('.field')?.querySelector('label') || el.closest('label'); if (lab && !lab.querySelector('.auto')) lab.insertAdjacentHTML('beforeend', '<span class="auto">auto</span>'); n++; };
+  const t = text.toLowerCase();
+  const first = text.split(/\n|(?<=[.!?])\s/)[0].replace(/#[^\s#]+/g, '').replace(/\s+/g, ' ').trim();
+  if (first && !$('#hook').value.trim()) { $('#hook').value = first.slice(0, 140); mark('hook'); }
+  const cta = t.match(/(shop now|order now|buy now|book (?:now|a call|today|yours)|dm us|dm me|message us|link in (?:bio|profile)|sign up|get yours|learn more|visit us|call us|follow for more|comment \w+|tap the link|grab yours|reserve now|inquire now)/);
+  if (cta && !$('#cta').value.trim()) { $('#cta').value = cta[0][0].toUpperCase() + cta[0].slice(1); mark('cta'); }
+  const tick = (id, re) => { if (re.test(t) && !$('#' + id).checked) { $('#' + id).checked = true; mark(id); } };
+  tick('c_offer', /\d+\s?%|% off|\bsale\b|\bpromo|discount|free shipping|free delivery|buy 1|b1t1|bogo|voucher|limited offer/);
+  tick('c_proof', /review|testimonial|results|customers|clients|5 ?stars?|⭐|★|before (?:and|&) after|before\/after|sold out|bestseller|best seller/);
+  tick('c_product', /product|new drop|collection|menu|our \w+|available now|in stock/);
+  if ($('#emotion').value === 'none') {
+    const emo = /😂|🤣|lol|funny|joke/.test(t) ? 'humor' : /\bpov\b|me when|when you|relatable|that one friend/.test(t) ? 'relatable'
+      : /last chance|today only|hurry|ends (?:today|tonight|soon)|limited|few slots|while supplies/.test(t) ? 'fomo'
+      : /😱|🤯|insane|unbelievable|shocking|wait for it/.test(t) ? 'surprise'
+      : /secret|why |how to|nobody tells|you won'?t believe|\?/.test(t) ? 'curiosity'
+      : /dream|journey|motivat|inspir|transform/.test(t) ? 'inspiration' : '';
+    if (emo) { $('#emotion').value = emo; mark('emotion'); }
+  }
+  return n;
 }
 
 async function loadFile(file){
@@ -309,7 +499,7 @@ async function loadFile(file){
     alert('Sorry, this file could not be read by your browser. Try MP4 (H.264) for video or JPG/PNG for images.');
     URL.revokeObjectURL(url); return;
   }
-  pv.style.display = 'block'; drop.style.display = 'none';
+  pv.style.display = 'block'; drop.style.display = 'none'; $('#linkStatus').innerHTML = '';
   $('#fname').textContent = `${file.name} · ${(file.size/1048576).toFixed(1)} MB`;
   $('#fileinfo').style.display = 'flex';
   $('#audioChk').classList.toggle('disabled', media.type === 'image');
@@ -426,12 +616,12 @@ function audit(px){
 
   // platform fit
   const ar = media.w / media.h;
-  const arDist = Math.min(...P.ratios.map(([a,b]) => Math.abs(Math.log(ar/(a/b)))));
+  const arDist = media.assumed ? 0 : Math.min(...P.ratios.map(([a,b]) => Math.abs(Math.log(ar/(a/b)))));
   const arScore = arDist < .04 ? 100 : arDist < .15 ? 70 : arDist < .4 ? 40 : 15;
   const short = Math.min(media.w, media.h);
-  const resScore = short >= 1080 ? 100 : short >= 720 ? 75 : short >= 480 ? 45 : 20;
+  const resScore = media.assumed ? 100 : short >= 1080 ? 100 : short >= 720 ? 75 : short >= 480 ? 45 : 20;
   let durScore = 100;
-  if (isVid) {
+  if (isVid && media.duration) {
     const D = media.duration;
     durScore = D > P.max ? 20 : band(D, P.ideal[0], P.ideal[1], 25);
   }
@@ -440,7 +630,8 @@ function audit(px){
   const platform = clamp(arScore*.4 + resScore*.25 + durScore*.2 + formatScore*.15);
 
   const ratioName = P.ratios.map(([a,b]) => `${a}:${b}`).join(' or ');
-  if (arScore < 70) add('fix', `Resize to ${ratioName} for ${P.name}`, `Your creative is ${fmtRatio(media.w, media.h)}. On ${P.name}, a different shape gets cropped or letterboxed and takes up less of the screen, so fewer people stop on it.`);
+  if (media.assumed) {} // published post: the platform already set the shape
+  else if (arScore < 70) add('fix', `Resize to ${ratioName} for ${P.name}`, `Your creative is ${fmtRatio(media.w, media.h)}. On ${P.name}, a different shape gets cropped or letterboxed and takes up less of the screen, so fewer people stop on it.`);
   else if (arScore < 100) add('improve', `Get closer to ${ratioName}`, `Your ${fmtRatio(media.w, media.h)} format is close, but an exact ${ratioName} frame uses the full placement.`);
   else add('good', 'The aspect ratio is right for the platform', `${ratioName} uses all of the available screen on ${P.name}.`);
   if (resScore < 75) add('fix', 'Export at a higher resolution', `The shortest side is ${short}px. Export at 1080px or more so the platform's compression doesn't make it look blurry.`);
@@ -453,12 +644,16 @@ function audit(px){
   }
   if (P.video && !isVid) add('improve', `${P.name} favors video`, 'A still image can work here, but a short video with motion in the first second usually gets more reach.');
 
-  // visual quality
+  // visual quality (skipped when the platform hides the pixels)
+  let visual = null;
+  if (!px) add('improve', 'Get a full visual check', `${media.site ? media.site[0].toUpperCase() + media.site.slice(1) : 'This platform'} doesn't let other sites read the video, so brightness, contrast and motion weren't scored. Press Ctrl+V to paste a screenshot of the first frame, or upload the file.`);
+  else {
   const bS = band(px.brightness, .3, .72, .25);
   const cS = band(px.contrast, .17, .38, .12);
   const sharp = band(px.edge, .035, .22, .06);
   const colS = band(px.colorful, 35, 140, 30);
-  const visual = clamp(bS*.25 + cS*.3 + sharp*.25 + colS*.2);
+  visual = clamp(bS*.25 + cS*.3 + sharp*.25 + colS*.2);
+  if (px.cover) add('improve', 'Visuals were checked from the cover image only', 'Upload the video file to also measure motion in the first 3 seconds, pacing and length.');
   if (bS < 70) add(px.brightness < .3 ? 'fix' : 'improve', px.brightness < .3 ? 'The creative is too dark' : 'Highlights are blown out',
     px.brightness < .3 ? 'Dark creatives disappear on dimmed phone screens. Lift the exposure or add a bright subject or text panel.' : 'Very bright images lose detail. Bring the highlights down so the subject stands out.');
   if (cS < 70) add('improve', 'Add more contrast', 'Low contrast looks flat in a busy feed. Use a strong light/dark difference between the subject and the background, and make the text high-contrast.');
@@ -466,10 +661,13 @@ function audit(px){
   else if (px.edge > .22) add('improve', 'The frame looks cluttered', 'Too much is going on visually. Simplify the background so the eye lands on one focal point.');
   if (colS < 60) add('improve', 'Use bolder colors', 'Muted colors blend into the feed. One bold accent color (like your brand purple) helps stop the scroll.');
   if (visual >= 75) add('good', 'Strong visual quality', 'Exposure, contrast and detail are all in a healthy range.');
+  }
 
   // hook
   let hookS;
-  if (isVid) {
+  if (!px) {
+    hookS = clamp((hook.empty ? 0 : hook.score)*.6 + (c('c_captions') ? 15 : 0) + (c('c_people') ? 15 : 0) + (emo !== 'none' ? 10 : 0));
+  } else if (isVid && px.hookMotion != null) {
     const mot = band(px.hookMotion, .05, .35, .05);
     const first = (band(px.first.contrast, .17, .4, .12) + band(px.first.brightness, .28, .75, .25)) / 2;
     hookS = clamp(mot*.4 + first*.2 + (hook.empty ? 0 : hook.score)*.3 + (c('c_captions') ? 10 : 0));
@@ -514,10 +712,12 @@ function audit(px){
   const message = clamp(msg);
 
   // overall
-  const viral = clamp(hookS*.35 + engagement*.3 + visual*.2 + platform*.15);
+  // weighted average that skips unknown scores
+  const wavg = pairs => { const k = pairs.filter(([v,w]) => v != null && w > 0); const W = k.reduce((a,[,w]) => a+w, 0); return W ? k.reduce((a,[v,w]) => a+v*w, 0)/W : 0; };
+  const viral = clamp(wavg([[hookS,.35],[engagement,.3],[visual,.2],[platform,.15]]));
   const wMsg = goal === 'conversions' ? .4 : goal === 'traffic' ? .35 : goal === 'engagement' ? .25 : .25;
   const social = goal === 'awareness' || goal === 'engagement';
-  const fit = clamp(message*wMsg + platform*.25 + visual*.2 + hookS*(.55 - wMsg - (social ? .1 : 0)) + (social ? engagement*.1 : 0));
+  const fit = clamp(wavg([[message,wMsg],[platform,.25],[visual,.2],[hookS,.55 - wMsg - (social ? .1 : 0)],[engagement, social ? .1 : 0]]));
 
   const order = {fix:0, improve:1, good:2};
   recs.sort((a,b) => order[a.level] - order[b.level]);
@@ -562,23 +762,31 @@ function render(res, px){
   $('#vFit').textContent = vf; $('#vFit').style.color = color(res.fit); $('#pFit').textContent = pf;
 
   $('#bars').innerHTML = '<h2>Score breakdown</h2>' + Object.entries(res.cats).map(([k,v]) =>
-    `<div class="bar"><div class="lbl"><span>${k}</span><span>${v}</span></div><div class="track"><div class="fill" data-w="${v}" style="background:${color(v)}"></div></div></div>`).join('');
+    `<div class="bar"><div class="lbl"><span>${k}</span><span>${v == null ? 'needs screenshot' : v}</span></div><div class="track"><div class="fill" data-w="${v || 0}" style="background:${color(v || 0)}"></div></div></div>`).join('');
   requestAnimationFrame(() => requestAnimationFrame(() => document.querySelectorAll('.fill').forEach(f => f.style.width = f.dataset.w + '%')));
 
-  const st = [
+  const st = media.assumed ? [
+    ['Source', {youtube:'YouTube', tiktok:'TikTok', instagram:'Instagram', facebook:'Facebook'}[media.site] + ' link'],
+    ['Format', media.type === 'video' ? 'Video post' : 'Image post'],
+    ['Aspect ratio', fmtRatio(media.w, media.h) + ' (platform)'],
+  ] : [
     ['Format', media.type === 'video' ? 'Video' : 'Image'],
     ['Dimensions', `${media.w}×${media.h}`],
     ['Aspect ratio', fmtRatio(media.w, media.h)],
   ];
-  if (media.type === 'video') {
+  if (media.author) st.push(['Account', acct(media.author, media.site)]);
+  if (media.type === 'video' && px && px.hookMotion != null) {
     st.push(['Duration', media.duration.toFixed(1) + 's']);
     st.push(['Hook motion (0–3s)', px.hookMotion >= .05 ? 'Dynamic' : px.hookMotion >= .025 ? 'Moderate' : 'Static']);
     st.push(['Scene changes', `~${px.cuts}`]);
   }
-  st.push(['Brightness', Math.round(px.brightness*100) + '%']);
-  st.push(['Contrast', px.contrast >= .17 ? 'Good' : 'Low']);
-  st.push(['Colorfulness', px.colorful >= 60 ? 'Vivid' : px.colorful >= 35 ? 'Moderate' : 'Muted']);
-  st.push(['Detail', px.edge < .035 ? 'Soft' : px.edge > .22 ? 'Busy' : 'Balanced']);
+  if (px) {
+  const cv = px.cover ? ' (cover)' : '';
+  st.push(['Brightness' + cv, Math.round(px.brightness*100) + '%']);
+  st.push(['Contrast' + cv, px.contrast >= .17 ? 'Good' : 'Low']);
+  st.push(['Colorfulness' + cv, px.colorful >= 60 ? 'Vivid' : px.colorful >= 35 ? 'Moderate' : 'Muted']);
+  st.push(['Detail' + cv, px.edge < .035 ? 'Soft' : px.edge > .22 ? 'Busy' : 'Balanced']);
+  }
   $('#stats').innerHTML = st.map(([k,v]) => `<div class="stat"><b>${esc(v)}</b><span>${k}</span></div>`).join('');
 
   const lbl = {fix:'Fix first', improve:'Improve', good:'Working'};
@@ -592,7 +800,9 @@ $('#run').onclick = async () => {
   const b = $('#run'); b.disabled = true; $('#loading').style.display = 'flex';
   $('#loadtxt').textContent = 'Analyzing…';
   try {
-    const px = media.type === 'video' ? await analyzeVideo() : frameStats(media.el, media.w, media.h);
+    const px = media.source === 'link'
+      ? (media.thumb ? {...frameStats(media.thumb, media.thumb.naturalWidth, media.thumb.naturalHeight), cover:true} : null)
+      : media.type === 'video' ? await analyzeVideo() : frameStats(media.el, media.w, media.h);
     render(audit(px), px);
   } catch (e) {
     console.error(e); alert('Something went wrong while analyzing this file. Please try a different format.');
